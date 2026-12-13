@@ -113,18 +113,37 @@
 </div>
 
 <div id="auth" class="auth" hidden>
-  <form id="auth-form" class="card" novalidate>
-    <div class="auth-brand"><img src="logo.png" alt="Expense Tracker logo" width="72" height="72"><span>Expense Tracker</span></div>
-    <h1 id="auth-title">Create your account</h1>
-    <p class="hint" id="auth-sub">Sign up to start tracking your spending.</p>
-    <div class="seg"><button type="button" data-mode="login">Log in</button><button type="button" data-mode="signup">Sign up</button></div>
-    <label id="a-name-l">Full name<input id="a-name" autocomplete="name"></label>
-    <label>Email<input id="a-email" type="email" autocomplete="email"></label>
-    <label>Password<input id="a-pass" type="password" autocomplete="current-password" placeholder="At least 6 characters"></label>
-    <p id="a-err" class="err" role="alert"></p>
-    <button class="primary" id="a-submit">Sign up</button>
-    <p class="hint">Your account and data are saved in this browser only, until the backend is connected.</p>
-  </form>
+  <div class="auth-card">
+    <form id="auth-form" novalidate>
+      <div class="auth-brand"><img src="logo.png" alt="Expense Tracker logo" width="72" height="72"><span>Expense Tracker</span></div>
+      <h1 id="auth-title">Create your account</h1>
+      <p class="hint" id="auth-sub">Sign up to start tracking your spending.</p>
+      <div class="seg"><button type="button" data-mode="login">Log in</button><button type="button" data-mode="signup">Sign up</button></div>
+      <label id="a-name-l">Full name<input id="a-name" autocomplete="name"></label>
+      <label>Email<input id="a-email" type="email" autocomplete="email"></label>
+      <label>Password<input id="a-pass" type="password" autocomplete="current-password" placeholder="At least 6 characters"></label>
+      <label class="remember" id="a-remember-l"><input type="checkbox" id="a-remember"> Remember me</label>
+      <p id="a-err" class="err" role="alert"></p>
+      <button class="primary" id="a-submit">Sign up</button>
+    </form>
+
+    <aside class="auth-panel" aria-label="Switch between log in and sign up">
+      <div class="panel-top">
+        <div class="panel-msg for-login">
+          <h2>New here?</h2>
+          <p>Create a free account and see exactly where your money goes.</p>
+          <button type="button" class="panel-btn" data-go="signup">Sign up</button>
+        </div>
+        <div class="panel-msg for-signup">
+          <h2>Welcome back!</h2>
+          <p>Already tracking your spending? Log in and pick up where you left off.</p>
+          <button type="button" class="panel-btn" data-go="login">Log in</button>
+        </div>
+      </div>
+      <img class="hero hero-login" src="character-login.png" alt="" onerror="this.remove()">
+      <img class="hero hero-signup" src="character-signup.png" alt="" onerror="this.remove()">
+    </aside>
+  </div>
 </div>
 
 <dialog id="dlg">
@@ -148,5 +167,13 @@
   </form>
 </dialog>
 <script src="script.js"></script>
+<script>
+document.querySelectorAll('[data-go]').forEach(function(b){
+  b.addEventListener('click',function(){
+    var t=document.querySelector('.seg button[data-mode="'+b.dataset.go+'"]');
+    if(t) t.click();
+  });
+});
+</script>
 </body>
 </html>
