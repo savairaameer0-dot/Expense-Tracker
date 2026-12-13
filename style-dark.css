@@ -107,3 +107,6 @@ dialog::backdrop{background:rgba(8,28,45,.55)}
 .steps{margin:0 0 16px;padding-left:20px}.steps li{margin-bottom:6px}
 .chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .chips .ghost{padding:4px 12px;font-size:.8rem}
+.auth-brand{display:flex;flex-direction:column;align-items:center;gap:10px;font-family:var(--serif);font-size:1.25rem;color:var(--text)}
+.auth-brand img{width:72px;height:72px;border-radius:18px;display:block}
+.auth form h1,.auth form>.hint{text-align:center}
