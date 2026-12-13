@@ -1,98 +1,151 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Expense Tracker</title>
-    <link rel="stylesheet" href="style-dark.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Expense Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="doodles" aria-hidden="true">
-        <span class="doodle d1">✦</span>
-        <span class="doodle d2">🪙</span>
-        <span class="doodle d3">✧</span>
-        <span class="doodle d4">💸</span>
-        <span class="doodle d5">✦</span>
-        <span class="doodle d6">💰</span>
+<div id="app" hidden>
+<aside class="side">
+  <div class="brand"><span class="logo">↗</span>Expense Tracker</div>
+  <nav id="nav">
+    <button data-nav="dashboard">Dashboard</button>
+    <button data-nav="transactions">Transactions</button>
+    <button data-nav="budgets">Budgets</button>
+    <button data-nav="recurring">Recurring</button>
+    <button data-nav="import">Import</button>
+    <button data-nav="settings">Settings</button>
+  </nav>
+  <div class="user"><b id="who"></b><span id="email"></span><button class="link" data-logout>Log out</button></div>
+</aside>
+
+<main>
+  <header class="top">
+    <div><p class="sub" id="today"></p><h1 id="title"></h1></div>
+    <div class="actions">
+      <button id="theme" class="ghost" aria-label="Switch light or dark mode">Dark mode</button>
+      <button id="add" class="primary">Add transaction</button>
     </div>
-    <h1>Expense Tracker</h1>
-    <hr>
-    <div id="container">
-        <div id="employee-section">
-            <label for="employee">Employee:</label>
-            <input type="text" id="employee" name="employee" required>
-        </div>
-        <br>
-        <div id="employee-id-section">
-            <label for="employee-id">Employee ID:</label>
-            <input type="text" id="employee-id" name="employee-id" required>
-        </div>
-        <br>
-        <div id="department-section">
-            <label for="department">department:</label>
-            <input type="text" id="department" name="department" required>
-        </div>
-        <div class="stats-row">
-            <div class="stat-card expense">
-                <span class="stat-label">Total Expenses</span>
-                <span class="stat-value" id="total-expenses">$0.00</span>
-            </div>
-        </div>
-        <br>
-    <form id="expense-form">
-        <label for="description">Description:</label>
-        <input type="text" id="description" name="description" required>
-        <br>
+  </header>
 
-        <label for="amount">Amount:</label>
-        <input type="number" id="amount" name="amount" required>
-        <br>
+  <section data-view="dashboard">
+    <div id="alerts"></div>
+    <div id="stats" class="stats"></div>
+    <div class="grid2">
+      <div class="card"><h2>Spending by category</h2>
+        <div class="donut-wrap"><div id="donut" class="donut"><span id="donut-total"></span></div><ul id="legend" class="legend"></ul></div></div>
+      <div class="card"><h2>Last 6 months</h2><div id="bars" class="bars"></div></div>
+    </div>
+    <div class="card"><h2>Recent transactions</h2><table><tbody id="recent"></tbody></table></div>
+  </section>
 
-        <label for="date">Date:</label>
-        <input type="date" id="date" name="date" required>
-        <br>
+  <section data-view="transactions" hidden>
+    <div class="tools">
+      <input type="search" id="search" placeholder="Search description" aria-label="Search transactions">
+      <select id="filter-category" aria-label="Filter by category"></select>
+    </div>
+    <div class="card flush"><table>
+      <thead><tr><th>Description</th><th>Category</th><th>Date</th><th class="num">Amount</th><th></th></tr></thead>
+      <tbody id="tx"></tbody></table></div>
+  </section>
 
-        <label for="category">Category:</label>
-        <select id="category" name="category">
-            <option value="Travel">Travel</option>
-            <option value="Food">Food</option>
-            <option value="Accommodation">Accommodation</option>
-            <option value="Other">Other</option>
-        </select>
-        <br>
+  <section data-view="budgets" hidden>
+    <p class="hint">Set a monthly limit per category. The marker shows where an even pace would be today.</p>
+    <div id="budgets" class="budgets"></div>
+  </section>
 
-        <label for="currency">Currency:</label>
-        <select id="currency" name="currency">
-            <option value="$">USD ($)</option>
-            <option value="₨">PKR (₨)</option>
-        </select>
-        <br>
-
-        <label for="receipt">Upload Receipt:</label>
-        <input type="file" id="receipt" name="receipt">
-        <br>
-
-        <button type="submit">Add Expense</button>
-
-        <div class="total-section">
-            <br>
-            Grand Total: <span id="grand-total-currency">$</span><span id="grand-total">0.00</span>
-        </div>
+  <section data-view="recurring" hidden>
+    <div class="card"><h2>What is a recurring rule?</h2>
+      <p style="margin-top:0">Some expenses come back on a schedule: rent, internet bill, Netflix, gym fee. Instead of typing them every month, add them here once. On each due date the app adds the transaction for you, so your totals and budgets stay correct.</p>
+      <p class="hint">Example: Rent, 40,000, Monthly, first due date 1 January. From then on a Rent transaction appears on the 1st of every month. If the first date is in the past, the missed ones are added too. Delete a rule to stop it; transactions already added stay.</p>
+      <div class="chips" id="chips"><span class="hint">Quick start:</span>
+        <button type="button" class="ghost" data-chip="Rent">Rent</button><button type="button" class="ghost" data-chip="Internet bill">Internet bill</button><button type="button" class="ghost" data-chip="Netflix">Netflix</button><button type="button" class="ghost" data-chip="Gym fee">Gym fee</button></div></div>
+    <form id="rec-form" class="card fields">
+      <label>Description<input id="rec-desc" required></label>
+      <label>Amount<input id="rec-amount" type="number" min="0.01" step="0.01" required></label>
+      <label>Currency<select id="rec-cur"></select></label>
+      <label>Category<select id="rec-cat"></select></label>
+      <label>Repeats<select id="rec-freq"><option value="monthly">Monthly</option><option value="weekly">Weekly</option></select></label>
+      <label>First due date<input id="rec-start" type="date" required></label>
+      <button class="primary">Add rule</button>
     </form>
-    <table>
-<thead>
-    <tr>
-        <th>Description</th>
-        <th>Amount</th>
-        <th>Date</th>
-        <th>Category</th>
-        <th></th>
-         </tr>
-        </thead>
-    <tbody id="Expenses-table">
-    </tbody>
-</table>
+    <div class="card flush"><table>
+      <thead><tr><th>Rule</th><th>Repeats</th><th>Next date</th><th class="num">Amount</th><th></th></tr></thead>
+      <tbody id="rec-list"></tbody></table></div>
+  </section>
+
+  <section data-view="import" hidden>
+    <div class="card">
+      <h2>Add many transactions at once</h2>
+      <p class="hint">Use this when you have a bank or wallet statement and don't want to type each line.</p>
+      <ol class="steps">
+        <li>Download your statement from your bank app or website as a <b>CSV</b>. If you only get Excel, open it and choose Save As, then CSV.</li>
+        <li>Upload it below and check that Date, Description and Amount match the right columns.</li>
+        <li>Press Import. Categories are filled in for you, and lines you already added are skipped.</li>
+      </ol>
+      <div class="row"><input type="file" id="csv" accept=".csv,text/csv"><button type="button" id="sample" class="ghost" style="flex:0 0 auto">Download sample CSV</button></div>
+      <div id="map" class="fields" hidden></div>
+      <div id="imp-msg" class="hint"></div>
+      <table id="preview" hidden><thead><tr><th>Date</th><th>Description</th><th>Category</th><th class="num">Amount</th></tr></thead><tbody></tbody></table>
+      <button id="imp-go" class="primary" hidden>Import rows</button>
+    </div>
+    <div class="card"><h2>Back up your data</h2>
+      <p class="hint">Download all your transactions as a CSV file to keep, or to open in Excel.</p>
+      <button id="export" class="ghost">Download my transactions</button></div>
+  </section>
+
+  <section data-view="settings" hidden>
+    <div class="card"><h2>Account</h2>
+      <p id="acct" style="margin:0 0 14px"></p>
+      <button class="ghost" data-logout>Log out</button></div>
+    <div class="card"><h2>Currency</h2>
+      <label class="inline">Base currency<select id="base"></select></label>
+      <p class="hint">Rates are how many units equal 1 USD. Edit them any time, then every transaction is re-converted.</p>
+      <div id="rates" class="fields"></div></div>
+  </section>
+</main>
 </div>
+
+<div id="auth" class="auth" hidden>
+  <form id="auth-form" class="card" novalidate>
+    <div class="brand"><span class="logo">↗</span>Expense Tracker</div>
+    <h1 id="auth-title">Create your account</h1>
+    <p class="hint" id="auth-sub">Sign up to start tracking your spending.</p>
+    <div class="seg"><button type="button" data-mode="login">Log in</button><button type="button" data-mode="signup">Sign up</button></div>
+    <label id="a-name-l">Full name<input id="a-name" autocomplete="name"></label>
+    <label>Email<input id="a-email" type="email" autocomplete="email"></label>
+    <label>Password<input id="a-pass" type="password" autocomplete="current-password" placeholder="At least 6 characters"></label>
+    <p id="a-err" class="err" role="alert"></p>
+    <button class="primary" id="a-submit">Sign up</button>
+    <p class="hint">Your account and data are saved in this browser only, until the backend is connected.</p>
+  </form>
+</div>
+
+<dialog id="dlg">
+  <form id="expense-form" class="fields col">
+    <h2 id="dlg-title">Add transaction</h2>
+    <label>Description<input id="description" required></label>
+    <small id="auto" class="hint"></small>
+    <div class="row">
+      <label>Amount<input id="amount" type="number" min="0.01" step="0.01" required></label>
+      <label>Currency<select id="currency"></select></label>
+    </div>
+    <div class="row">
+      <label>Date<input id="date" type="date" required></label>
+      <label>Category<select id="category"></select></label>
+    </div>
+    <label>Receipt (optional)<input id="receipt" type="file" accept="image/*,.pdf"></label>
+    <div class="row end">
+      <button type="button" id="cancel" class="ghost">Cancel</button>
+      <button class="primary" id="submit-btn">Add transaction</button>
+    </div>
+  </form>
+</dialog>
 <script src="script.js"></script>
 </body>
 </html>
